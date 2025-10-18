@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Voyage</title>
+    <!-- Google Font Import -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS STYLES -->
+    <style>
+        :root {
+            --ocean-blue: #3D85C6;
+            --straw-hat-beige: #FFF2CC;
+            --accent-red: #E06666;
+            --dark-text: #333;
+            --green-correct: #6aa84f;
+            --red-incorrect: #cc4125;
+            --gemini-purple: #8e44ad;
+        }
+
+        body {
+            font-family: 'IM Fell English SC', serif;
+            background-color: var(--ocean-blue);
+            color: var(--dark-text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g fill="%232a7aaf" fill-opacity="0.4"><path d="M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-48 0c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7z M11 68c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-48 0c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7z"></path></g></svg>');
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--straw-hat-beige);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border: 5px solid #b48900;
+            text-align: center;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+        
+        h1, h2 {
+            color: var(--ocean-blue);
+            text-shadow: 1px 1px #a47b00;
+            margin-top: 0;
+        }
+        h1 { font-size: 3rem; }
+        h2 { font-size: 2rem; margin-bottom: 20px; }
+        p { font-size: 1.3rem; line-height: 1.6; }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            font-family: 'IM Fell English SC', serif;
+            font-size: 1.5rem;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid var(--ocean-blue);
+            background-color: var(--ocean-blue);
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px #2c5d8a;
+        }
+
+        .btn:hover { transform: translateY(-2px); background-color: #4a91d1; }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px #2c5d8a; }
+        
+        .explanation-box {
+            margin-top: 20px; padding: 15px; border-radius: 8px;
+            background-color: #fdf6e3; border: 2px dashed var(--ocean-blue);
+            min-height: 50px; text-align: left;
+        }
+
+        .arabic-text { direction: rtl; font-family: 'Cairo', sans-serif; text-align: right; }
+
+        .quiz-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; font-size: 1.5rem;
+        }
+        
+        #question-container, #ai-question-container { margin-bottom: 20px; }
+        #question-text, .ai-question-text { font-size: 1.8rem; margin-bottom: 25px; }
+        
+        .btn.correct { background-color: var(--green-correct); border-color: #4a7e36; box-shadow: 0 4px #4a7e36; color: white; }
+        .btn.wrong { background-color: var(--red-incorrect); border-color: #8c2d18; box-shadow: 0 4px #8c2d18; color: white; }
+        
+        #controls { margin-top: 20px; display: flex; justify-content: flex-end; }
+        #next-btn { font-size: 1.5rem; background-color: var(--accent-red); border-color: #a04949; box-shadow: 0 4px #a04949; }
+
+        #results-summary { font-size: 1.5rem; margin-bottom: 20px; }
+        #scores-list { list-style: none; padding: 0; font-size: 1.6rem; margin-bottom: 30px; }
+        #scores-list li { margin: 10px 0; background-color: #fdf6e3; padding: 10px; border-radius: 5px; }
+        
+        /* Gemini Feature Styles */
+        #gemini-btn {
+            background-color: var(--gemini-purple);
+            border-color: #6c3483;
+            box-shadow: 0 4px #6c3483;
+        }
+        #custom-sentence {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.2rem;
+            border-radius: 5px;
+            border: 2px solid var(--ocean-blue);
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            font-family: 'Cairo', sans-serif;
+        }
+        .loader {
+            border: 8px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 8px solid var(--gemini-purple);
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none; /* Hidden by default */
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <h1>Grammar Voyage</h1>
+            <h2>Choose Your Adventure!</h2>
+            <div class="btn-grid">
+                <button class="btn topic-btn" data-topic="demonstratives">Demonstrative Pronouns</button>
+                <button class="btn topic-btn" data-topic="imperatives">Imperatives</button>
+                <button class="btn topic-btn" data-topic="articles">Indefinite Articles 'A/An'</button>
+                <button class="btn topic-btn" data-topic="definite-article">The Definite Article 'The'</button>
+            </div>
+        </div>
+
+        <!-- Introduction Screen -->
+        <div id="introduction-screen" class="screen">
+            <h2 id="intro-title">Topic Introduction</h2>
+            <div id="intro-text-container" class="explanation-box">
+                <p id="intro-english"></p>
+                <p id="intro-arabic" class="arabic-text"></p>
+            </div>
+            <button id="start-quiz-btn" class="btn" style="margin-top: 20px;">Start Voyage!</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-header">
+                <div id="topic-title">Topic</div>
+                <div id="score">Score: 0</div>
+            </div>
+            <div id="question-container">
+                <p id="question-text">Question text goes here.</p>
+                <div id="answer-buttons" class="btn-grid"></div>
+            </div>
+            <div id="feedback-container" class="explanation-box" style="display: none;"></div>
+            <div id="controls">
+                <button id="next-btn" class="btn" style="display: none;">Next</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="screen">
+            <h1>Voyage Complete!</h1>
+            <p id="results-summary">Here are your results.</p>
+            <ul id="scores-list"></ul>
+            <div class="btn-grid">
+                <button id="restart-btn" class="btn">Play Another Topic</button>
+                <button id="gemini-btn" class="btn">✨ Create a Custom Question</button>
+            </div>
+        </div>
+
+        <!-- Gemini Custom Question Screen -->
+        <div id="custom-question-screen" class="screen">
+            <h1>✨ Custom Question Generator</h1>
+            <p>Write a simple English sentence and let Gemini create a question for you based on the last topic you played!</p>
+            <textarea id="custom-sentence" rows="3" placeholder="e.g., I see a big ship."></textarea>
+            <button id="generate-question-btn" class="btn">Generate Question</button>
+            <div class="loader" id="loader"></div>
+            <div id="ai-question-container"></div>
+            <div id="ai-feedback-container" class="explanation-box" style="display: none;"></div>
+            <button id="back-to-menu-btn" class="btn" style="margin-top: 20px; display: none;">Back to Menu</button>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const questions = {
+            demonstratives: {
+                introduction: {
+                    english: "Demonstrative pronouns (this, that, these, those) point to specific people or things. Use 'this' (singular) and 'these' (plural) for things that are close. Use 'that' (singular) and 'those' (plural) for things that are far.",
+                    arabic: "ضمائر الإشارة (this, that, these, those) تشير إلى أشخاص أو أشياء محددة. استخدم 'this' (للمفرد) و 'these' (للجمع) للأشياء القريبة. استخدم 'that' (للمفرد) و 'those' (للجمع) للأشياء البعيدة."
+                },
+                quiz: [
+                    { question: "Which word completes the sentence: 'Look at ______ bird in the sky. It's far away.'?", answers: [ { text: 'This', correct: false }, { text: 'That', correct: true }, { text: 'These', correct: false }, { text: 'Those', correct: false } ], feedback: { english: "'That' is used for a single item that is far from you.", arabic: "تُستخدم 'That' للإشارة إلى شيء مفرد بعيد عنك." } },
+                    { question: "______ shoes here are my favorite.", answers: [ { text: 'This', correct: false }, { text: 'That', correct: false }, { text: 'These', correct: true }, { text: 'Those', correct: false } ], feedback: { english: "'These' is used for multiple items that are close to you.", arabic: "تُستخدم 'These' للإشارة إلى عدة أشياء قريبة منك." } }
+                ]
+            },
+            imperatives: {
+                introduction: {
+                    english: "Imperatives are commands or requests. They start with the base form of a verb (e.g., 'Open the door'). For a negative command, use 'Don't' before the verb (e.g., 'Don't run'). Add 'please' to be polite.",
+                    arabic: "صيغة الأمر هي أوامر أو طلبات. تبدأ بالفعل في صيغته الأساسية (مثال: 'Open the door'). للأمر المنفي، استخدم 'Don't' قبل الفعل (مثال: 'Don't run'). أضف 'please' لتكون مهذباً."
+                },
+                quiz: [
+                    { question: "Which sentence is a correct imperative? '______ the door.'", answers: [ { text: 'You close', correct: false }, { text: 'Closing', correct: false }, { text: 'Close', correct: true }, { text: 'To close', correct: false } ], feedback: { english: "An imperative is a command. It starts with the base form of the verb. 'Close the door.'", arabic: "صيغة الأمر هي طلب أو أمر. تبدأ بالفعل في صيغته الأساسية. 'Close the door.'" } },
+                    { question: "Choose the negative imperative: '______ so loud!'", answers: [ { text: "Don't shout", correct: true }, { text: 'Not shout', correct: false }, { text: 'No shouting', correct: false }, { text: 'You not shout', correct: false } ], feedback: { english: "To make a negative imperative, we use 'Don't' before the verb.", arabic: "لصياغة أمر منفي، نستخدم 'Don't' قبل الفعل." } }
+                ]
+            },
+            articles: {
+                introduction: {
+                    english: "Indefinite articles ('a' and 'an') are used for non-specific, singular nouns. Use 'a' before words starting with a consonant sound (a car). Use 'an' before words starting with a vowel sound (an apple).",
+                    arabic: "أدوات النكرة ('a' و 'an') تُستخدم مع الأسماء المفردة غير المحددة. استخدم 'a' قبل الكلمات التي تبدأ بصوت حرف ساكن (a car). استخدم 'an' قبل الكلمات التي تبدأ بصوت حرف متحرك (an apple)."
+                },
+                quiz: [
+                    { question: "I need to buy ______ new car.", answers: [ { text: 'a', correct: true }, { text: 'an', correct: false }, { text: 'the', correct: false }, { text: 'some', correct: false } ], feedback: { english: "'A' is used before a word that starts with a consonant sound ('new').", arabic: "تُستخدم 'A' قبل الكلمة التي تبدأ بصوت حرف ساكن ('new')." } },
+                    { question: "She is ______ honest person.", answers: [ { text: 'a', correct: false }, { text: 'an', correct: true }, { text: 'the', correct: false }, { text: 'any', correct: false } ], feedback: { english: "'An' is used before a word that starts with a vowel sound. 'Honest' starts with an 'o' sound.", arabic: "تُستخدم 'An' قبل الكلمة التي تبدأ بصوت حرف متحرك. كلمة 'Honest' تبدأ بصوت 'o'." } }
+                ]
+            },
+            'definite-article': {
+                introduction: {
+                    english: "The definite article 'the' is used to talk about specific, unique, or previously mentioned nouns. Use it for unique things (e.g., 'the sun') or when the listener knows which one you mean (e.g., 'the car is outside').",
+                    arabic: "أداة التعريف 'the' تُستخدم للحديث عن أسماء محددة، فريدة، أو تم ذكرها سابقًا. استخدمها مع الأشياء الفريدة (مثال: 'the sun') أو عندما يعرف المستمع أي شيء تقصده (مثال: 'the car is outside')."
+                },
+                quiz: [
+                    { question: "We went to ______ best restaurant in town.", answers: [ { text: 'a', correct: false }, { text: 'an', correct: false }, { text: 'the', correct: true }, { text: 'any', correct: false } ], feedback: { english: "'The' is used with superlatives like 'best' or 'tallest' because they refer to one specific item.", arabic: "تُستخدم 'The' مع صيغ التفضيل مثل 'best' أو 'tallest' لأنها تشير إلى عنصر واحد محدد." } },
+                    { question: "Can you pass me ______ salt, please?", answers: [ { text: 'a', correct: false }, { text: 'an', correct: false }, { text: 'the', correct: true }, { text: 'some', correct: false } ], feedback: { english: "We use 'the' when it's clear which specific item we are talking about (the one on the table).", arabic: "نستخدم 'the' عندما يكون من الواضح عن أي عنصر محدد نتحدث (ذلك الموجود على الطاولة)." } },
+                    { question: "______ Earth revolves around the Sun.", answers: [ { text: 'A', correct: false }, { text: 'An', correct: false }, { text: 'The', correct: true }, { text: 'One', correct: false } ], feedback: { english: "'The' is used for unique things in the universe, like 'The Earth', 'The Moon', and 'The Sun'.", arabic: "تُستخدم 'The' مع الأشياء الفريدة في الكون، مثل 'The Earth' و 'The Moon' و 'The Sun'." } }
+                ]
+            }
+        };
+
+        // DOM Elements
+        const screens = document.querySelectorAll('.screen');
+        const topicButtons = document.querySelectorAll('.topic-btn');
+        const introTitleEl = document.getElementById('intro-title');
+        const introEnglishEl = document.getElementById('intro-english');
+        const introArabicEl = document.getElementById('intro-arabic');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const topicTitleEl = document.getElementById('topic-title');
+        const scoreEl = document.getElementById('score');
+        const questionTextEl = document.getElementById('question-text');
+        const answerButtonsEl = document.getElementById('answer-buttons');
+        const feedbackContainerEl = document.getElementById('feedback-container');
+        const nextBtn = document.getElementById('next-btn');
+        const resultsSummaryEl = document.getElementById('results-summary');
+        const scoresListEl = document.getElementById('scores-list');
+        const restartBtn = document.getElementById('restart-btn');
+        const geminiBtn = document.getElementById('gemini-btn');
+        const customSentenceEl = document.getElementById('custom-sentence');
+        const generateQuestionBtn = document.getElementById('generate-question-btn');
+        const loader = document.getElementById('loader');
+        const aiQuestionContainer = document.getElementById('ai-question-container');
+        const aiFeedbackContainer = document.getElementById('ai-feedback-container');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+        // Game State
+        let currentTopic = '';
+        let currentQuestionIndex = 0;
+        let shuffledQuestions = [];
+        let scores = { demonstratives: null, imperatives: null, articles: null, 'definite-article': null };
+        let currentScore = 0;
+        let lastPlayedTopic = '';
+
+        // Functions
+        function showScreen(screenId) {
+            screens.forEach(screen => screen.classList.toggle('active', screen.id === screenId));
+        }
+        
+        function showIntroduction(topic) {
+            currentTopic = topic;
+            lastPlayedTopic = topic;
+            const introData = questions[topic].introduction;
+            let topicName = formatTopicName(topic);
+            introTitleEl.innerText = `${topicName} - The Rule`;
+            introEnglishEl.innerText = introData.english;
+            introArabicEl.innerText = introData.arabic;
+            showScreen('introduction-screen');
+        }
+
+        function startGame(topic) {
+            currentQuestionIndex = 0;
+            currentScore = 0;
+            updateScoreDisplay();
+            shuffledQuestions = questions[topic].quiz.sort(() => Math.random() - 0.5);
+            topicTitleEl.innerText = formatTopicName(topic);
+            showScreen('quiz-screen');
+            setNextQuestion();
+        }
+
+        function setNextQuestion() {
+            resetState();
+            showQuestion(shuffledQuestions[currentQuestionIndex]);
+        }
+        
+        function showQuestion(questionData, container = answerButtonsEl, textEl = questionTextEl, feedbackEl = feedbackContainerEl, isAi = false) {
+             textEl.innerText = questionData.question;
+             const clickHandler = isAi ? selectAiAnswer : selectAnswer;
+
+             questionData.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('btn');
+                button.dataset.correct = answer.correct;
+                // Store feedback directly on the button for AI questions
+                if(isAi) {
+                    button.dataset.feedbackEnglish = questionData.feedback.english;
+                    button.dataset.feedbackArabic = questionData.feedback.arabic;
+                }
+                button.addEventListener('click', clickHandler);
+                container.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextBtn.style.display = 'none';
+            feedbackContainerEl.style.display = 'none';
+            feedbackContainerEl.innerHTML = '';
+            while (answerButtonsEl.firstChild) {
+                answerButtonsEl.removeChild(answerButtonsEl.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const correct = selectedBtn.dataset.correct === 'true';
+
+            if (correct) {
+                currentScore += 10;
+                updateScoreDisplay();
+            }
+
+            const feedback = shuffledQuestions[currentQuestionIndex].feedback;
+            feedbackContainerEl.innerHTML = `<p>${feedback.english}</p><p class="arabic-text">${feedback.arabic}</p>`;
+            feedbackContainerEl.style.display = 'block';
+            
+            Array.from(answerButtonsEl.children).forEach(button => {
+                setStatusClass(button, button.dataset.correct === 'true');
+                button.disabled = true;
+            });
+
+            if (shuffledQuestions.length > currentQuestionIndex + 1) {
+                nextBtn.style.display = 'block';
+            } else {
+                scores[currentTopic] = currentScore;
+                setTimeout(showResults, 2000);
+            }
+        }
+        
+        function setStatusClass(element, correct) {
+            element.classList.toggle('correct', correct);
+            element.classList.toggle('wrong', !correct);
+        }
+
+        function updateScoreDisplay() {
+            scoreEl.innerText = `Score: ${currentScore}`;
+        }
+
+        function showResults() {
+             scoresListEl.innerHTML = '';
+             let topicsCompleted = 0;
+             
+            for (const topic in scores) {
+                if (scores[topic] !== null) {
+                    topicsCompleted++;
+                    const maxScore = questions[topic].quiz.length * 10;
+                    const li = document.createElement('li');
+                    li.innerText = `${formatTopicName(topic)}: ${scores[topic]} / ${maxScore}`;
+                    scoresListEl.appendChild(li);
+                }
+            }
+            
+            if (topicsCompleted > 0) {
+                 resultsSummaryEl.innerText = `You have completed ${topicsCompleted} voyage(s)! Keep practicing!`;
+            }
+
+            showScreen('results-screen');
+        }
+
+        function formatTopicName(topic) {
+            let topicName = topic.replace('-', ' ');
+            return topicName.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        // --- Gemini API Feature Functions ---
+        
+        async function handleCustomQuestionGeneration() {
+            const userSentence = customSentenceEl.value;
+            if (userSentence.trim() === '') {
+                alert('Please enter a sentence.');
+                return;
+            }
+
+            loader.style.display = 'block';
+            generateQuestionBtn.disabled = true;
+            aiQuestionContainer.innerHTML = '';
+            aiFeedbackContainer.style.display = 'none';
+            backToMenuBtn.style.display = 'none';
+
+            const systemPrompt = `You are an expert English teacher creating educational materials. Your task is to generate a single multiple-choice grammar question based on a user's sentence and a specific grammar topic.
+
+            Rules:
+            1. The question must test the grammar topic of: "${formatTopicName(lastPlayedTopic)}".
+            2. The question should incorporate the user's sentence: "${userSentence}". You can slightly modify it for grammatical correctness if needed.
+            3. Provide four answer choices, with only one being correct.
+            4. Provide brief, clear feedback explaining the correct answer in both English and Arabic.
+            5. Your entire response MUST be in a valid JSON format, following this exact schema:
+            {
+              "question": "The generated question text?",
+              "answers": [
+                { "text": "Choice 1", "correct": false },
+                { "text": "Choice 2", "correct": true },
+                { "text": "Choice 3", "correct": false },
+                { "text": "Choice 4", "correct": false }
+              ],
+              "feedback": {
+                "english": "Explanation in English.",
+                "arabic": "Explanation in Arabic."
+              }
+            }`;
+
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: "Generate a question based on the user sentence and topic." }] }], // User query is simple, real prompt is in system instruction
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    temperature: 0.7
+                }
+            };
+            
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) throw new Error(`API error: ${response.statusText}`);
+
+                const result = await response.json();
+                const jsonText = result.candidates[0].content.parts[0].text;
+                const aiQuestion = JSON.parse(jsonText);
+                
+                renderAiQuestion(aiQuestion);
+
+            } catch (error) {
+                console.error('Error generating question:', error);
+                aiQuestionContainer.innerHTML = `<p style="color:var(--red-incorrect);">Sorry, something went wrong. Please try again.</p>`;
+            } finally {
+                loader.style.display = 'none';
+                generateQuestionBtn.disabled = false;
+                backToMenuBtn.style.display = 'inline-block';
+            }
+        }
+        
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    return await fetch(url, options);
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        function renderAiQuestion(aiQuestion) {
+            aiQuestionContainer.innerHTML = ''; // Clear previous content
+            const questionText = document.createElement('p');
+            questionText.classList.add('ai-question-text');
+            const answerGrid = document.createElement('div');
+            answerGrid.classList.add('btn-grid');
+
+            aiQuestionContainer.appendChild(questionText);
+            aiQuestionContainer.appendChild(answerGrid);
+            
+            showQuestion(aiQuestion, answerGrid, questionText, aiFeedbackContainer, true);
+        }
+        
+        function selectAiAnswer(e) {
+            const selectedBtn = e.target;
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+            
+            aiFeedbackContainer.innerHTML = `<p>${selectedBtn.dataset.feedbackEnglish}</p><p class="arabic-text">${selectedBtn.dataset.feedbackArabic}</p>`;
+            aiFeedbackContainer.style.display = 'block';
+
+            const parentGrid = selectedBtn.parentElement;
+            Array.from(parentGrid.children).forEach(button => {
+                setStatusClass(button, button.dataset.correct === 'true');
+                button.disabled = true;
+            });
+        }
+
+
+        // Event Listeners
+        topicButtons.forEach(button => button.addEventListener('click', () => showIntroduction(button.dataset.topic)));
+        startQuizBtn.addEventListener('click', () => startGame(currentTopic));
+        nextBtn.addEventListener('click', () => { currentQuestionIndex++; setNextQuestion(); });
+        restartBtn.addEventListener('click', () => showScreen('start-screen'));
+        geminiBtn.addEventListener('click', () => {
+            customSentenceEl.value = '';
+            aiQuestionContainer.innerHTML = '';
+            aiFeedbackContainer.style.display = 'none';
+            backToMenuBtn.style.display = 'none';
+            showScreen('custom-question-screen');
+        });
+        generateQuestionBtn.addEventListener('click', handleCustomQuestionGeneration);
+        backToMenuBtn.addEventListener('click', () => showScreen('start-screen'));
+
+        // Initial call
+        showScreen('start-screen');
+    </script>
+</body>
+</html>
+
